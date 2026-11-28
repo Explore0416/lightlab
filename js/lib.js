@@ -21,6 +21,28 @@ export function fmt(v, digits = 1) {
   return Number(v).toFixed(digits);
 }
 
+export const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/** 可取消的数值补间，用于自动对焦 / 预设的平滑过渡 */
+export function tween({ from = 0, to = 1, duration = 520, ease = easeInOutCubic, onUpdate, onComplete }) {
+  const start = performance.now();
+  let raf = 0;
+  let cancelled = false;
+  const step = (now) => {
+    if (cancelled) return;
+    const p = Math.min(1, (now - start) / Math.max(1, duration));
+    const value = from + (to - from) * ease(p);
+    onUpdate?.(value, p);
+    if (p < 1) raf = requestAnimationFrame(step);
+    else onComplete?.();
+  };
+  raf = requestAnimationFrame(step);
+  return () => {
+    cancelled = true;
+    cancelAnimationFrame(raf);
+  };
+}
+
 export function withAlpha(color, a) {
   if (!color) return `rgba(255,255,255,${a})`;
   if (color.startsWith('#')) {
@@ -42,7 +64,7 @@ function gridPattern(ctx) {
   c.width = 26;
   c.height = 26;
   const g = c.getContext('2d');
-  g.fillStyle = 'rgba(150, 180, 235, 0.105)';
+  g.fillStyle = 'rgba(210, 185, 145, 0.095)';
   g.beginPath();
   g.arc(1.5, 1.5, 1.15, 0, TAU);
   g.fill();
@@ -52,10 +74,10 @@ function gridPattern(ctx) {
 }
 
 export function stageBase(ctx, w, h, { grid = true } = {}) {
-  const g = ctx.createRadialGradient(w * 0.5, -h * 0.2, 0, w * 0.5, h * 0.42, Math.max(w, h) * 0.95);
-  g.addColorStop(0, '#0c1528');
-  g.addColorStop(0.55, '#070c17');
-  g.addColorStop(1, '#04070d');
+  const g = ctx.createRadialGradient(w * 0.5, -h * 0.22, 0, w * 0.5, h * 0.44, Math.max(w, h) * 0.96);
+  g.addColorStop(0, '#15110b');
+  g.addColorStop(0.55, '#0a0806');
+  g.addColorStop(1, '#040302');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
   if (grid) {
@@ -81,9 +103,9 @@ export function roundRectPath(ctx, x, y, w, h, r) {
 /* ------------------------- 画布标注 ------------------------- */
 export function drawPill(ctx, text, x, y, opts = {}) {
   const {
-    color = '#dbe7fa',
-    bg = 'rgba(4, 8, 15, 0.78)',
-    border = 'rgba(150, 180, 230, 0.16)',
+    color = '#e7decd',
+    bg = 'rgba(10, 8, 6, 0.84)',
+    border = 'rgba(200, 167, 106, 0.18)',
     size = 10.5,
     align = 'center',
     baseline = 'middle',
@@ -147,13 +169,13 @@ export function drawAngleArc(ctx, cx, cy, r, a1, a2, opts = {}) {
       color,
       size: opts.size ?? 10.5,
       border: withAlpha(color, 0.26),
-      bg: 'rgba(4, 8, 15, 0.82)',
+      bg: 'rgba(10, 8, 6, 0.86)',
     });
   }
 }
 
 export function drawHandle(ctx, x, y, opts = {}) {
-  const { color = '#5eead4', hover = false, t = 0, size = 5.6 } = opts;
+  const { color = '#c8a76a', hover = false, t = 0, size = 5.6 } = opts;
   const pulse = 1 + Math.sin(t * 2.4) * 0.07;
   const R = size * 3.4 * (hover ? 1.35 : 1);
   ctx.save();
@@ -227,7 +249,7 @@ export function drawBulb(ctx, x, y, opts = {}) {
 }
 
 export function drawEye(ctx, x, y, opts = {}) {
-  const { color = '#5eead4', hover = false, rotate = 0 } = opts;
+  const { color = '#8fa99d', hover = false, rotate = 0 } = opts;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rotate);

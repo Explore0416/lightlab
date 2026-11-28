@@ -4,7 +4,7 @@ import {
 } from '../physics.js';
 import {
   stageBase, drawPill, drawRay, drawAngleArc, drawBulb, drawHandle,
-  bindDrag, hintCard, controlCard, readout, formula, note, segmented, slider, fmt, withAlpha,
+  bindDrag, hintCard, controlCard, readout, formula, note, segmented, slider, fmt, withAlpha, el, tween,
 } from '../lib.js';
 
 const MEDIA = {
@@ -53,8 +53,58 @@ export default {
     let thetaSlider;
     let tirChip;
     let medNote;
+    let cancelDemo = null;
+
+    const stopDemo = () => {
+      cancelDemo?.();
+      cancelDemo = null;
+    };
 
     controls.appendChild(hintCard('拖动光源（或在下方滑块中调节入射角），观察折射角如何随入射角变化；切换到“介质 → 空气”可寻找全反射。'));
+
+    const demoCard = controlCard('一键演示');
+    const demoBtn = el('button', 'btn-action', '全反射演示 <span class="k">临界角</span>');
+    demoBtn.type = 'button';
+    demoBtn.addEventListener('click', () => demoCritical());
+    const demo45 = el('button', 'preset', '45° 入射');
+    demo45.type = 'button';
+    demo45.addEventListener('click', () => demoAngle('in', 45));
+    const demoRow = el('div', 'preset-row');
+    demoRow.appendChild(demo45);
+    demoCard.body.append(demoBtn, demoRow);
+    demoCard.body.appendChild(note('自动切换到水 → 空气，把入射角推过临界角，观察折射光线消失。'));
+    controls.appendChild(demoCard.el);
+
+    function animateTheta(target, duration = 950) {
+      stopDemo();
+      const from = state.theta;
+      cancelDemo = tween({
+        from, to: target, duration,
+        onUpdate: (v) => { state.theta = v; sync(); },
+        onComplete: () => { state.theta = target; cancelDemo = null; sync(); },
+      });
+    }
+
+    function demoCritical() {
+      state.mode = 'out';
+      state.medium = 'water';
+      state.side = -1;
+      segDir.set('out');
+      segMed.set('water');
+      sync();
+      const tc = criticalAngle(MEDIA.water.n, 1) * DEG;
+      animateTheta(Math.min(MAX_THETA, tc + 3), 1250);
+    }
+
+    function demoAngle(mode, angle) {
+      state.mode = mode;
+      state.medium = 'water';
+      state.side = -1;
+      segDir.set(mode);
+      segMed.set('water');
+      sync();
+      animateTheta(angle, 900);
+    }
 
     const setup = controlCard('光路设置');
     segDir = segmented({
@@ -83,7 +133,7 @@ export default {
     thetaSlider = slider({
       label: '入射角 θ₁',
       min: 0, max: MAX_THETA, step: 0.5, value: state.theta, unit: '°', digits: 1,
-      onInput: (v) => { state.theta = v; sync(); },
+      onInput: (v) => { stopDemo(); state.theta = v; sync(); },
     });
     angleCard.body.appendChild(thetaSlider.el);
     angleCard.body.appendChild(note('也可以直接拖动画面里的光源，让它沿圆弧移动。'));
@@ -322,6 +372,7 @@ export default {
     };
     const drag = (id, x, y, phase) => {
       if (phase === 'end' || id !== 'src') return;
+      if (phase === 'start') stopDemo();
       const g = geom(stage.w, stage.h);
       const dx = x - g.O.x;
       const dy = y - g.O.y;
@@ -340,6 +391,7 @@ export default {
 
     return {
       reset() {
+        stopDemo();
         Object.assign(state, DEFAULTS);
         segDir.set('in');
         segMed.set('water');

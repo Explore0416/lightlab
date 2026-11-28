@@ -2,7 +2,7 @@
 import { clamp, thinLens, rayToBounds, TAU } from '../physics.js';
 import {
   stageBase, drawPill, drawRay, drawArrowGlyph, drawHandle, bindDrag,
-  hintCard, controlCard, readout, note, slider, fmt, el,
+  hintCard, controlCard, readout, note, slider, fmt, el, tween,
 } from '../lib.js';
 
 const DEFAULTS = { f: 15, u: 30, h: 7 };
@@ -38,6 +38,12 @@ export default {
     let fSlider;
     let uSlider;
     let hSlider;
+    let cancelAnim = null;
+
+    const stopAnim = () => {
+      cancelAnim?.();
+      cancelAnim = null;
+    };
 
     controls.appendChild(hintCard('拖动蜡烛，或使用“物距”滑块。跨过 2f、f 观察像的虚实、正倒和大小变化。'));
 
@@ -45,17 +51,17 @@ export default {
     fSlider = slider({
       label: '焦距 f',
       min: 8, max: 20, step: 0.5, value: state.f, unit: 'cm', digits: 1,
-      onInput: (v) => { state.f = v; sync(); },
+      onInput: (v) => { stopAnim(); state.f = v; sync(); },
     });
     uSlider = slider({
       label: '物距 u',
       min: U_MIN, max: U_MAX, step: 0.5, value: state.u, unit: 'cm', digits: 1,
-      onInput: (v) => { state.u = v; sync(); },
+      onInput: (v) => { stopAnim(); state.u = v; sync(); },
     });
     hSlider = slider({
       label: '物高 h',
       min: 4, max: 12, step: 0.5, value: state.h, unit: 'cm', digits: 1,
-      onInput: (v) => { state.h = v; sync(); },
+      onInput: (v) => { stopAnim(); state.h = v; sync(); },
     });
     benchCard.body.append(fSlider.el, uSlider.el, hSlider.el);
     benchCard.body.appendChild(el('span', 'slider-name', '快速情景'));
@@ -69,9 +75,22 @@ export default {
       const b = el('button', 'preset', p.label);
       b.type = 'button';
       b.addEventListener('click', () => {
-        state.f = p.f;
-        state.u = p.u;
-        sync();
+        stopAnim();
+        const from = { f: state.f, u: state.u };
+        cancelAnim = tween({
+          from: 0, to: 1, duration: 650,
+          onUpdate: (k) => {
+            state.f = from.f + (p.f - from.f) * k;
+            state.u = from.u + (p.u - from.u) * k;
+            sync();
+          },
+          onComplete: () => {
+            state.f = p.f;
+            state.u = p.u;
+            cancelAnim = null;
+            sync();
+          },
+        });
       });
       presetRow.appendChild(b);
     }
@@ -420,13 +439,14 @@ export default {
     };
     const hover = (id) => { state.hover = id; };
     onCleanup(bindDrag(stage.canvas, handles, drag, hover));
-    onCleanup(() => stage.setDraw(null));
+    onCleanup(() => { stopAnim(); stage.setDraw(null); });
     stage.onResizeCb = sync;
 
     sync();
 
     return {
       reset() {
+        stopAnim();
         Object.assign(state, DEFAULTS);
         sync();
       },

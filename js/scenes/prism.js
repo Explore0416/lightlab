@@ -5,7 +5,7 @@ import {
 } from '../physics.js';
 import {
   stageBase, drawPill, drawRay, drawBulb, drawAngleArc, bindDrag,
-  hintCard, controlCard, readout, note, slider, segmented, fmt, withAlpha,
+  hintCard, controlCard, readout, note, slider, segmented, fmt, withAlpha, el, tween,
 } from '../lib.js';
 
 const DEFAULTS = { theta: 46, glass: 'F2' };
@@ -94,6 +94,12 @@ export default {
     let thetaSlider;
     let glassSeg;
     let glassNote;
+    let cancelSweep = null;
+
+    const stopSweep = () => {
+      cancelSweep?.();
+      cancelSweep = null;
+    };
 
     controls.appendChild(hintCard('拖动白光光源（或使用下方滑块）改变入射角，注意光屏上光带的宽度与顺序。'));
 
@@ -101,9 +107,24 @@ export default {
     thetaSlider = slider({
       label: '入射角 θ',
       min: THETA_MIN, max: THETA_MAX, step: 0.5, value: state.theta, unit: '°', digits: 1,
-      onInput: (v) => { state.theta = v; sync(); },
+      onInput: (v) => { stopSweep(); state.theta = v; sync(); },
     });
     angleCard.body.appendChild(thetaSlider.el);
+    const sweepBtn = el('button', 'btn-action', '扫描入射角 <span class="k">AUTO</span>');
+    sweepBtn.type = 'button';
+    sweepBtn.addEventListener('click', () => {
+      stopSweep();
+      const start = state.theta >= THETA_MAX - 0.6 ? THETA_MIN : state.theta;
+      state.theta = start;
+      sync();
+      cancelSweep = tween({
+        from: start, to: THETA_MAX, duration: 3400,
+        onUpdate: (v) => { state.theta = v; sync(); },
+        onComplete: () => { state.theta = THETA_MAX; cancelSweep = null; sync(); },
+      });
+    });
+    angleCard.body.appendChild(sweepBtn);
+    angleCard.body.appendChild(note('自动扫描入射角，观察七色光带在光屏上移动。'));
     controls.appendChild(angleCard.el);
 
     const glassCard = controlCard('棱镜材料');
@@ -321,6 +342,7 @@ export default {
     };
     const drag = (id, x, y, phase) => {
       if (phase === 'end' || id !== 'src') return;
+      if (phase === 'start') stopSweep();
       const G = buildGeometry(stage.w, stage.h);
       const v = { x: x - G.E.x, y: y - G.E.y };
       const deg = Math.atan2(dot(v, G.t), dot(v, G.nOut)) * DEG;
@@ -329,13 +351,14 @@ export default {
     };
     const hover = (id) => { state.hover = id; };
     onCleanup(bindDrag(stage.canvas, handles, drag, hover));
-    onCleanup(() => stage.setDraw(null));
+    onCleanup(() => { stopSweep(); stage.setDraw(null); });
     stage.onResizeCb = sync;
 
     sync();
 
     return {
       reset() {
+        stopSweep();
         Object.assign(state, DEFAULTS);
         thetaSlider.set(state.theta);
         glassSeg.set(state.glass);

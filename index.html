@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>光实验室 · 光现象互动课堂</title>
-  <meta name="description" content="面向初中物理课堂的光现象互动实验：光的反射、平面镜成像、折射与全反射、小孔成像、影子、色散、凸透镜成像、色光混合。所有光路均基于实时物理计算，可拖动、可调节。" />
-  <meta name="theme-color" content="#05070d" />
-  <meta property="og:title" content="光实验室 · 光现象互动课堂" />
-  <meta property="og:description" content="八个可动手操作的光学实验，所有光线由实时物理公式计算。" />
+  <title>光实验室 LightLab · 光现象互动课堂</title>
+  <meta name="description" content="一间可以动手操作的光学研习室：小孔成像、反射、折射、色散、凸透镜、照相机、投影仪、放大镜、眼睛与眼镜、色光混合。所有光路均为实时物理计算。" />
+  <meta name="theme-color" content="#0b0a08" />
+  <meta property="og:title" content="光实验室 LightLab · 光现象互动课堂" />
+  <meta property="og:description" content="十二个可动手操作的光学实验，所有光线由实时物理公式计算。" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./css/style.css" />
@@ -17,52 +17,52 @@
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M24 7.5 L39.5 34.5 H8.5 Z" stroke="#dbeafe" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/>
-            <path d="M2 23.5 H19" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-            <path d="M31.5 26.4 L45 21.8" stroke="#ff5d6c" stroke-width="2" stroke-linecap="round"/>
-            <path d="M31.8 28.5 L45 25.6" stroke="#ffb84d" stroke-width="2" stroke-linecap="round"/>
-            <path d="M32 30.6 L45 29.4" stroke="#ffe66d" stroke-width="2" stroke-linecap="round"/>
-            <path d="M32.2 32.7 L45 33.2" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/>
-            <path d="M32.4 34.8 L45 37" stroke="#7aa2ff" stroke-width="2" stroke-linecap="round"/>
-            <path d="M32.6 36.9 L45 40.8" stroke="#b18cff" stroke-width="2" stroke-linecap="round"/>
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 8.5 L30.5 26 H9.5 Z" stroke="#d9cdb9" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M1.5 19 H15" stroke="#f4eee2" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M25 21.5 L38.5 19.4" stroke="#c8a76a" stroke-width="0.9" stroke-linecap="round"/>
+            <path d="M25.3 23.6 L38.5 23.2" stroke="#8fa99d" stroke-width="0.9" stroke-linecap="round"/>
+            <path d="M25.6 25.7 L38.5 27" stroke="#b36d5c" stroke-width="0.9" stroke-linecap="round"/>
+            <path d="M25.9 27.8 L38.5 30.8" stroke="#8b7fa0" stroke-width="0.9" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="brand-text">
           <strong>光实验室</strong>
-          <span>LightLab · 互动课堂</span>
+          <span>LIGHTLAB · OPTICAL STUDIES</span>
         </div>
       </div>
+      <div class="brand-rule"></div>
 
-      <nav class="nav" id="nav" aria-label="实验列表"></nav>
+      <nav class="nav" id="nav" aria-label="实验目录"></nav>
 
       <div class="sidebar-foot">
-        <div class="live-dot"><i></i>所有光路实时计算</div>
-        <p>拖动光源、物体或观察者，<br/>看见真实的光学规律。</p>
-        <p class="keys">快捷键：1–8 切换 · F 全屏 · R 重置</p>
+        <div class="live-dot"><i></i>LIVE OPTICS / 实时计算</div>
+        <p>拖动光源、物体或观察者，<br/>观察真实的光学规律。</p>
+        <p class="keys">1–9 / ← → 切换 · F 全屏 · R 重置</p>
+        <div class="folio"><span>VOL. I — 光学研习室</span><span>MMXXVI</span></div>
       </div>
     </aside>
 
     <div class="main" id="main">
       <header class="topbar">
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="打开实验列表">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="打开实验目录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <div class="heading">
-          <div class="eyebrow" id="eyebrow">实验 01 <span>/</span> 光现象</div>
+          <div class="eyebrow" id="eyebrow"></div>
           <div class="title-row">
             <h1 id="sceneTitle">光的反射</h1>
             <p id="sceneSub">改变入射方向，观察反射光路</p>
           </div>
         </div>
         <div class="top-actions">
-          <span class="calc-badge"><i></i>实时物理引擎</span>
+          <span class="live-status"><i></i>LIVE / 实时计算</span>
           <button class="btn ghost" id="resetBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>
             重置
           </button>
           <button class="btn ghost" id="fullscreenBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/></svg>
             <span>全屏演示</span>
           </button>
         </div>
@@ -70,8 +70,10 @@
 
       <div class="workspace">
         <section class="stage" id="stage" aria-label="互动实验画布">
+          <div class="stage-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="stage-label" id="stageLabel">FIG. 01 / PINHOLE CAMERA</div>
           <canvas id="sceneCanvas"></canvas>
-          <div class="stage-hint" id="stageHint">拖动画面中的发光控制点</div>
+          <div class="stage-hint" id="stageHint">拖动画面中的控制点</div>
         </section>
         <aside class="controls" id="controls" aria-label="实验控制与数据"></aside>
       </div>

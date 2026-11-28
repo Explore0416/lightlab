@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#080d18"/>
-  <path d="M32 11 L51 45 H13 Z" fill="none" stroke="#e7f0ff" stroke-width="2.4" stroke-linejoin="round"/>
-  <path d="M5 30 H26" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-  <path d="M41 34 L59 28" stroke="#ff5d6c" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M41.4 37 L59 34" stroke="#ffb84d" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M41.8 40 L59 40" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M42.2 43 L59 46" stroke="#7aa2ff" stroke-width="2.6" stroke-linecap="round"/>
+  <rect width="64" height="64" rx="12" fill="#0b0a08"/>
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#3a3327" stroke-width="1"/>
+  <path d="M32 15 L49 44 H15 Z" fill="none" stroke="#ece3d2" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M4 30 H24" stroke="#f4eee2" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M40 35 L60 31" stroke="#c8a76a" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M40.5 38.5 L60 37" stroke="#8fa99d" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M41 42 L60 43.5" stroke="#b36d5c" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M41.5 45.5 L60 50" stroke="#8b7fa0" stroke-width="2.2" stroke-linecap="round"/>
 </svg>
