@@ -62,6 +62,10 @@ SCENES.forEach((scene, i) => {
 });
 
 /* ---------- 教学卡片 ---------- */
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[c]));
+
 function renderTeach(meta) {
   teach.innerHTML = `
     <div class="teach-card">
@@ -70,11 +74,11 @@ function renderTeach(meta) {
     </div>
     <div class="teach-card">
       <div class="teach-head"><span class="dot"></span><h3>观察要点</h3></div>
-      <div class="teach-body"><ul>${meta.notes.map((n) => `<li>${n}</li>`).join('')}</ul></div>
+      <div class="teach-body"><ul>${meta.notes.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul></div>
     </div>
     <div class="teach-card">
       <div class="teach-head"><span class="dot"></span><h3>课堂提问</h3></div>
-      <div class="teach-body"><ol>${meta.questions.map((q) => `<li>${q}</li>`).join('')}</ol></div>
+      <div class="teach-body"><ol>${meta.questions.map((q) => `<li>${escapeHtml(q)}</li>`).join('')}</ol></div>
     </div>`;
 }
 

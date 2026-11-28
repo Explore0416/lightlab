@@ -616,13 +616,18 @@ export function segmented({ label, options, value, onChange }) {
 export function readout(items) {
   const grid = el('div', 'readout-grid');
   const map = {};
+  const units = {};
   for (const it of items) {
     const box = el('div', `ro ${it.tone || ''}`.trim());
     box.appendChild(el('div', 'ro-label', it.label));
     const value = el('div', 'ro-value');
     const span = el('span', '', '—');
     value.appendChild(span);
-    if (it.unit) value.appendChild(el('small', '', it.unit));
+    if (it.unit) {
+      const u = el('small', '', it.unit);
+      value.appendChild(u);
+      units[it.id] = u;
+    }
     box.appendChild(value);
     grid.appendChild(box);
     map[it.id] = span;
@@ -634,6 +639,7 @@ export function readout(items) {
       if (!n) return;
       const s = String(text);
       if (n.textContent !== s) n.textContent = s;
+      if (units[id]) units[id].style.display = s === '—' ? 'none' : '';
     },
   };
 }

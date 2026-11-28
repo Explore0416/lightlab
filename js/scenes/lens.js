@@ -2,7 +2,7 @@
 import { clamp, thinLens, rayToBounds, TAU } from '../physics.js';
 import {
   stageBase, drawPill, drawRay, drawArrowGlyph, drawHandle, bindDrag,
-  hintCard, controlCard, readout, note, slider, formula, fmt, el,
+  hintCard, controlCard, readout, note, slider, fmt, el,
 } from '../lib.js';
 
 const DEFAULTS = { f: 15, u: 30, h: 7 };
@@ -58,15 +58,12 @@ export default {
       onInput: (v) => { state.h = v; sync(); },
     });
     benchCard.body.append(fSlider.el, uSlider.el, hSlider.el);
-    benchCard.body.appendChild(note('画面按 100 cm 光具座比例绘制，透镜位于 45 cm 处。'));
-    controls.appendChild(benchCard.el);
-
-    const presetCard = controlCard('典型情景');
+    benchCard.body.appendChild(el('span', 'slider-name', '快速情景'));
     const presetRow = el('div', 'preset-row');
     const presets = [
-      { label: '照相机 u>2f', f: 12, u: 36 },
-      { label: '投影仪 f<u<2f', f: 15, u: 22.5 },
-      { label: '放大镜 u<f', f: 15, u: 9 },
+      { label: '照相机', f: 12, u: 36 },
+      { label: '投影仪', f: 15, u: 22.5 },
+      { label: '放大镜', f: 15, u: 9 },
     ];
     for (const p of presets) {
       const b = el('button', 'preset', p.label);
@@ -78,8 +75,9 @@ export default {
       });
       presetRow.appendChild(b);
     }
-    presetCard.body.appendChild(presetRow);
-    controls.appendChild(presetCard.el);
+    benchCard.body.appendChild(presetRow);
+    benchCard.body.appendChild(note('画面按 100 cm 光具座比例绘制，透镜位于 45 cm 处。'));
+    controls.appendChild(benchCard.el);
 
     const dataCard = controlCard('成像数据', '实时');
     ro = readout([
@@ -88,14 +86,13 @@ export default {
       { id: 'm', label: '放大率 |m|', unit: '×', tone: 'violet' },
       { id: 'h', label: '像高 h′', unit: 'cm', tone: 'violet' },
     ]);
-    dataCard.body.appendChild(ro.el);
     const chipsRow = el('div', 'chips');
     chipOrient = el('span', 'chip', '倒立');
     chipSize = el('span', 'chip', '缩小');
     chipType = el('span', 'chip', '实像');
     chipsRow.append(chipOrient, chipSize, chipType);
     dataCard.body.appendChild(chipsRow);
-    dataCard.body.appendChild(formula('1/f = 1/u + 1/v　→　v = uf/(u−f)'));
+    dataCard.body.appendChild(ro.el);
     statusNote = el('p', 'note', '');
     dataCard.body.appendChild(statusNote);
     controls.appendChild(dataCard.el);
@@ -142,6 +139,7 @@ export default {
         chipSize.className = 'chip warn';
         chipType.textContent = 'u = f';
         chipType.className = 'chip warn';
+        statusNote.style.display = '';
         statusNote.innerHTML = '物距等于焦距：物体上每点发出的光经透镜后平行射出，<b>不成像</b>。';
         return;
       }
@@ -161,11 +159,10 @@ export default {
       chipType.className = 'chip on';
       const off = L.imgX < -40 || L.imgX > stage.w + 40 || L.imgTipY < -40 || L.imgTipY > stage.h + 40;
       if (huge || off) {
+        statusNote.style.display = '';
         statusNote.innerHTML = '像在画面外：可以调节物距或焦距，把像“拉”回光具座范围内。';
-      } else if (real) {
-        statusNote.innerHTML = '实像由实际光线会聚而成，可以用光屏接收。';
       } else {
-        statusNote.innerHTML = '虚像由折射光线的反向延长线相交而成，<b>不能</b>用光屏接收。';
+        statusNote.style.display = 'none';
       }
     }
 
@@ -382,7 +379,8 @@ export default {
         ctx.stroke();
         if (major) {
           ctx.fillStyle = 'rgba(170, 195, 230, 0.6)';
-          ctx.fillText(cm === BENCH_CM ? `${cm} cm` : String(cm), clamp(x, 12, w - 14), h - 14);
+          const lx = cm === 0 ? 12 : cm === BENCH_CM ? w - 28 : x;
+          ctx.fillText(cm === BENCH_CM ? `${cm} cm` : String(cm), lx, h - 14);
         }
       }
       // 物、像位置标记

@@ -8,11 +8,11 @@ import {
 const DEFAULTS = {
   objX: 0.22,
   screenX: 0.84,
-  objH: 0.28,
-  holeLevel: 4,
+  objH: 0.32,
+  holeLevel: 0,
 };
 
-function drawCandleLocal(ctx, height, alpha = 1) {
+function drawCandleLocal(ctx, height, alpha = 1, glow = 1) {
   const w = Math.max(9, height * 0.16);
   const baseY = height / 2;
   const bodyH = height * 0.72;
@@ -32,7 +32,7 @@ function drawCandleLocal(ctx, height, alpha = 1) {
   wax.addColorStop(1, '#9d6735');
   ctx.fillStyle = wax;
   ctx.shadowColor = 'rgba(255, 190, 120, 0.45)';
-  ctx.shadowBlur = 16;
+  ctx.shadowBlur = 16 * glow;
   roundRectPath(ctx, -w / 2, bodyTop, w, bodyH, w * 0.3);
   ctx.fill();
   ctx.shadowBlur = 0;
@@ -59,7 +59,7 @@ function drawCandleLocal(ctx, height, alpha = 1) {
   fg.addColorStop(1, 'rgba(255, 90, 40, 0)');
   ctx.fillStyle = fg;
   ctx.shadowColor = '#ffab4a';
-  ctx.shadowBlur = 26;
+  ctx.shadowBlur = 26 * glow;
   ctx.beginPath();
   ctx.moveTo(0, tipY);
   ctx.bezierCurveTo(w * 0.52, bodyTop - flameH * 0.5, w * 0.5, bodyTop + flameH * 0.03, 0, bodyTop + flameH * 0.03);
@@ -118,7 +118,7 @@ export default {
     const holeSlider = slider({
       label: '小孔大小',
       min: 0, max: 10, step: 1, value: state.holeLevel,
-      unit: '级',
+      format: (v) => (v === 0 ? '最小' : `${v} <small>级</small>`),
       onInput: (v) => { state.holeLevel = v; sync(); },
     });
     holeCard.body.appendChild(holeSlider.el);
@@ -262,18 +262,18 @@ export default {
         if (typeof ctx.filter === 'string') {
           ctx.filter = `blur(${Math.min(blur * 0.45, 18)}px)`;
           ctx.globalAlpha = 0.96;
-          drawCandleLocal(ctx, imgH, 0.96);
+          drawCandleLocal(ctx, imgH, 0.96, 0.3);
         } else {
           for (let i = -1; i <= 1; i++) {
             ctx.save();
             ctx.globalAlpha = 0.33;
             ctx.translate(i * blur * 0.3, 0);
-            drawCandleLocal(ctx, imgH, 0.96);
+            drawCandleLocal(ctx, imgH, 0.96, 0.3);
             ctx.restore();
           }
         }
       } else {
-        drawCandleLocal(ctx, imgH, 0.96);
+        drawCandleLocal(ctx, imgH, 0.96, 0.3);
       }
       ctx.restore();
 

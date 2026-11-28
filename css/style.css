@@ -121,6 +121,7 @@ button { font-family: inherit; }
   overflow-y: auto;
   padding: 2px 4px 4px;
   margin: 0 -4px;
+  min-height: 0;
   scrollbar-width: thin;
   scrollbar-color: rgba(255,255,255,.12) transparent;
 }
@@ -413,8 +414,10 @@ button { font-family: inherit; }
   scrollbar-width: thin;
   scrollbar-color: rgba(255,255,255,.12) transparent;
 }
-.controls::-webkit-scrollbar { width: 5px; }
-.controls::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 99px; }
+.controls::-webkit-scrollbar { width: 6px; }
+.controls::-webkit-scrollbar-track { background: rgba(255,255,255,.025); border-radius: 99px; }
+.controls::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 99px; }
+.controls::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.28); }
 .ctrl-card {
   border: 1px solid var(--line-soft);
   background: linear-gradient(168deg, rgba(148, 176, 228, 0.055), rgba(148, 176, 228, 0.018));
@@ -761,6 +764,7 @@ input[type="range"]::-moz-range-thumb {
 }
 @media (max-width: 1020px) {
   body { overflow: hidden; }
+  .main { overflow-y: auto; }
   .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
@@ -783,8 +787,8 @@ input[type="range"]::-moz-range-thumb {
     flex-direction: column;
     gap: 12px;
     padding: 0 16px 12px;
-    overflow-y: auto;
-    flex: 1;
+    flex: 0 0 auto;
+    overflow: visible;
   }
   .stage { flex: 0 0 auto; height: 46vh; min-height: 300px; }
   .controls { overflow: visible; padding-right: 0; }
