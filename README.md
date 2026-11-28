@@ -2,6 +2,8 @@
 
 面向初中物理课堂的**光现象互动实验**网站。八个实验场景都可以直接拖动、调节，所有光线由实时物理公式计算，不是预制动画。
 
+**在线访问：** <https://lightlab.lightning-team.top>
+
 ## 实验内容
 
 | # | 实验 | 关键规律 |
@@ -55,7 +57,9 @@ js/scenes/*.js      八个实验场景
 
 ## 部署
 
-纯静态站点，可直接部署到 Cloudflare Pages、GitHub Pages 或任意静态托管。
+纯静态站点，可直接部署到 Cloudflare Pages、GitHub Pages 或任意静态托管。本项目当前部署于 Cloudflare Pages：
+
+<https://lightlab.lightning-team.top>
 
 ## 许可
 

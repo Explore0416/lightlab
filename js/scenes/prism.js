@@ -281,7 +281,7 @@ export default {
       const violetOnScreen = violetRay.end && Math.abs(violetRay.end.x - screenX) < 1;
       if (redOnScreen && violetOnScreen) {
         const gap = Math.abs(redRay.end.y - violetRay.end.y);
-        if (gap >= 20) {
+        if (gap >= 26) {
           drawPill(ctx, '红', screenX - 26, redRay.end.y, {
             size: 9.5, color: redRay.color, border: withAlpha(redRay.color, 0.3),
           });
