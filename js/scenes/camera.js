@@ -206,7 +206,7 @@ export default {
     function layout(w, h) {
       const axisY = h * 0.54;
       const lensX = w * 0.54;
-      const objX = w * 0.13;
+      const objX = lensX - (w * 0.1 + w * 0.31 * (tFromU(state.u) / 100));
       const objH = h * 0.34;
       const tableY = axisY + h * 0.22;
       const v = focusV(state.u, state.f);
@@ -578,14 +578,21 @@ export default {
     /* ---------- 交互 ---------- */
     const handles = () => {
       const L = layout(stage.w, stage.h);
-      return [{ id: 'sensor', x: L.sensorX, y: L.axisY + stage.h * 0.195, r: 30 }];
+      return [
+        { id: 'sensor', x: L.sensorX, y: L.axisY + stage.h * 0.195, r: 30 },
+        { id: 'obj', x: L.objX, y: L.axisY, r: 44 },
+      ];
     };
     const drag = (id, x, y, phase) => {
-      if (phase === 'end' || id !== 'sensor') return;
+      if (phase === 'end') return;
       if (phase === 'start') stopAnims();
       const L = layout(stage.w, stage.h);
-      const s = (x - L.lensX) / V_SCALE;
-      state.s = clamp(s, 2, 38);
+      if (id === 'sensor') {
+        state.s = clamp((x - L.lensX) / V_SCALE, 2, 38);
+      } else if (id === 'obj') {
+        const t = clamp(((L.lensX - x) / stage.w - 0.1) / 0.31 * 100, 0, 100);
+        state.u = uFromT(t);
+      }
       sync();
     };
     const hover = (id) => { state.hover = id; };

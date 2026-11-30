@@ -6,20 +6,22 @@ import {
   MONO,
 } from '../lib.js';
 
-const L_CM = 100;        // 幻灯片到屏幕
+const L_DEFAULT = 100;   // 幻灯片到屏幕（可拖动）
+const L_MIN = 70;
+const L_MAX = 125;
 const SCREEN_CM = 60;    // 屏幕高度
 const SLIDE_CM = 8;      // 幻灯片高度
 const APERTURE = 2;      // 投影镜头孔径 cm
 const DEFAULTS = { f: 12, lights: false };
 
-const solveU = (f) => {
-  const disc = L_CM * L_CM - 4 * L_CM * f;
+const solveU = (f, L) => {
+  const disc = L * L - 4 * L * f;
   if (disc <= 0) return null;
-  return (L_CM - Math.sqrt(disc)) / 2;
+  return (L - Math.sqrt(disc)) / 2;
 };
-const imageCalc = (u, f) => {
+const imageCalc = (u, f, L) => {
   const v = u > f + 1e-6 ? (u * f) / (u - f) : Infinity;
-  const vs = L_CM - u;
+  const vs = L - u;
   const m = v / u;
   const defocus = v - vs;
   const blur = (APERTURE * Math.abs(defocus)) / Math.max(v, 1e-3);
@@ -106,9 +108,10 @@ export default {
   ],
 
   mount({ stage, controls, onCleanup }) {
-    const initialU = solveU(DEFAULTS.f) || 14;
+    const initialU = solveU(DEFAULTS.f, L_DEFAULT) || 14;
     const state = {
       f: DEFAULTS.f,
+      L: L_DEFAULT,
       u: initialU,
       lights: DEFAULTS.lights,
       focusing: false,
@@ -130,7 +133,7 @@ export default {
       state.focusing = false;
     };
 
-    controls.appendChild(hintCard('拖动镜头或使用“镜头位置”，也可以直接按自动对焦。投影画面是倒立的；把环境光调暗，画面会更清楚。'));
+    controls.appendChild(hintCard('拖动镜头、或直接拖动屏幕改变投影距离；对不上焦时按“自动对焦”。投影画面是倒立的，开灯会降低对比度。'));
 
     const focusCard = controlCard('对焦与画面', '实时');
     const afBtn = el('button', 'btn-action', '自动对焦 <span class="k">AF</span>');
@@ -202,7 +205,7 @@ export default {
     controls.appendChild(lightCard.el);
 
     function sync() {
-      const L = imageCalc(state.u, state.f);
+      const L = imageCalc(state.u, state.f, state.L);
       fSlider.set(state.f);
       uSlider.set(state.u);
       ro.set('u', `${fmt(state.u, 1)} cm`);
@@ -220,7 +223,7 @@ export default {
 
     function autoFocus(animate = true) {
       stopAnims();
-      const target = solveU(state.f);
+      const target = solveU(state.f, state.L);
       if (target == null) { sync(); return; }
       const from = state.u;
       state.focusing = true;
@@ -267,9 +270,9 @@ export default {
       stageBase(ctx, w, h);
       const axisY = h * 0.55;
       const slideX = w * 0.10;
-      const lensX = slideX + state.u * ((w * 0.8) / L_CM);
-      const screenX = w * 0.90;
-      const pxPerCm = (screenX - slideX) / L_CM;
+      const pxPerCm = w / 140;
+      const lensX = slideX + state.u * pxPerCm;
+      const screenX = slideX + state.L * pxPerCm;
       const L = imageCalc(state.u, state.f);
       const imageX = lensX + (isFinite(L.v) ? L.v : 200) * pxPerCm;
       const hImgPx = L.hImg * pxPerCm;
@@ -533,16 +536,24 @@ export default {
     const handles = () => {
       const axisY = stage.h * 0.55;
       const slideX = stage.w * 0.10;
-      const lensX = slideX + state.u * ((stage.w * 0.8) / L_CM);
-      return [{ id: 'lens', x: lensX, y: axisY + stage.h * 0.21, r: 30 }];
+      const pxPerCm = stage.w / 140;
+      const lensX = slideX + state.u * pxPerCm;
+      const screenX = slideX + state.L * pxPerCm;
+      return [
+        { id: 'lens', x: lensX, y: axisY + stage.h * 0.21, r: 30 },
+        { id: 'screen', x: screenX, y: axisY, r: 36 },
+      ];
     };
     const drag = (id, x, y, phase) => {
-      if (phase === 'end' || id !== 'lens') return;
+      if (phase === 'end') return;
       if (phase === 'start') stopAnims();
       const slideX = stage.w * 0.10;
-      const pxPerCm = (stage.w * 0.9 - slideX) / L_CM;
-      const u = (x - slideX) / pxPerCm;
-      state.u = clamp(u, state.f + 0.5, 36);
+      const pxPerCm = stage.w / 140;
+      if (id === 'lens') {
+        state.u = clamp((x - slideX) / pxPerCm, state.f + 0.5, 36);
+      } else if (id === 'screen') {
+        state.L = clamp((x - slideX) / pxPerCm, L_MIN, L_MAX);
+      }
       sync();
     };
     const hover = (id) => { state.hover = id; };
@@ -554,14 +565,15 @@ export default {
     });
     stage.onResizeCb = sync;
 
-    state.u = solveU(state.f) || state.u;
+    state.u = solveU(state.f, state.L) || state.u;
     sync();
 
     return {
       reset() {
         stopAnims();
         state.f = DEFAULTS.f;
-        state.u = solveU(state.f) || 14;
+        state.L = L_DEFAULT;
+        state.u = solveU(state.f, state.L) || 14;
         state.lights = false;
         state.focusing = false;
         lightSeg.set('off');

@@ -25,7 +25,7 @@ const MEDIA = {
   },
 };
 
-const DEFAULTS = { mode: 'in', medium: 'water', theta: 45, side: -1 };
+const DEFAULTS = { mode: 'in', medium: 'water', theta: 45, side: -1, oX: 0.5 };
 const MAX_THETA = 82;
 const R0_FACTOR = 0.32;
 
@@ -162,7 +162,7 @@ export default {
     /* ---------- 几何 ---------- */
     function geom(w, h) {
       const yI = h * 0.55;
-      const O = { x: w * 0.5, y: yI };
+      const O = { x: state.oX * w, y: yI };
       const R0 = Math.min(w * R0_FACTOR, h * R0_FACTOR);
       const m = MEDIA[state.medium];
       const n1 = state.mode === 'in' ? 1 : m.n;
@@ -368,10 +368,19 @@ export default {
 
     const handles = () => {
       const g = geom(stage.w, stage.h);
-      return [{ id: 'src', x: g.S.x, y: g.S.y, r: 34 }];
+      return [
+        { id: 'src', x: g.S.x, y: g.S.y, r: 34 },
+        { id: 'point', x: g.O.x, y: g.O.y, r: 26 },
+      ];
     };
     const drag = (id, x, y, phase) => {
-      if (phase === 'end' || id !== 'src') return;
+      if (phase === 'end') return;
+      if (id === 'point') {
+        state.oX = clamp(x / stage.w, 0.2, 0.8);
+        sync();
+        return;
+      }
+      if (id !== 'src') return;
       if (phase === 'start') stopDemo();
       const g = geom(stage.w, stage.h);
       const dx = x - g.O.x;

@@ -13,29 +13,68 @@ import camera from './scenes/camera.js';
 import projector from './scenes/projector.js';
 import magnifier from './scenes/magnifier.js';
 import eye from './scenes/eye.js';
+import sound from './scenes/sound.js';
+import vacuum from './scenes/vacuum.js';
+import melting from './scenes/melting.js';
+import boiling from './scenes/boiling.js';
+import density from './scenes/density.js';
+import spring from './scenes/spring.js';
+import friction from './scenes/friction.js';
+import pressure from './scenes/pressure.js';
+import liquidPressure from './scenes/liquid_pressure.js';
+import buoyancy from './scenes/buoyancy.js';
+import lever from './scenes/lever.js';
+import pulley from './scenes/pulley.js';
+import pendulum from './scenes/pendulum.js';
+import circuit from './scenes/circuit.js';
+import ohm from './scenes/ohm.js';
+import electromagnet from './scenes/electromagnet.js';
+import induction from './scenes/induction.js';
 import colormix from './scenes/colormix.js';
 
 const CHAPTERS = [
-  { id: 'propagation', numeral: 'I', name: '光的传播', en: 'PROPAGATION' },
-  { id: 'reflection', numeral: 'II', name: '光的反射', en: 'REFLECTION' },
-  { id: 'refraction', numeral: 'III', name: '光的折射', en: 'REFRACTION' },
-  { id: 'lenses', numeral: 'IV', name: '透镜与视力', en: 'LENSES & VISION' },
-  { id: 'colour', numeral: 'V', name: '色与光', en: 'COLOUR' },
+  { id: 'optics-propagation', numeral: 'I', name: '光的传播', en: 'OPTICS · LIGHT' },
+  { id: 'optics-reflection', numeral: 'II', name: '光的反射', en: 'OPTICS · REFLECT' },
+  { id: 'optics-refraction', numeral: 'III', name: '光的折射', en: 'OPTICS · REFRACT' },
+  { id: 'optics-lens', numeral: 'IV', name: '透镜与视力', en: 'OPTICS · LENSES' },
+  { id: 'optics-colour', numeral: 'V', name: '色与光', en: 'OPTICS · COLOUR' },
+  { id: 'sound', numeral: 'VI', name: '声现象', en: 'SOUND' },
+  { id: 'thermal', numeral: 'VII', name: '物态变化', en: 'THERMAL' },
+  { id: 'pressure', numeral: 'VIII', name: '压强与浮力', en: 'PRESSURE' },
+  { id: 'machines', numeral: 'IX', name: '简单机械与能量', en: 'MACHINES' },
+  { id: 'electricity', numeral: 'X', name: '电与磁', en: 'ELECTRICITY' },
 ];
 
 const SCENES = [
-  { slug: 'pinhole', mod: pinhole, chapter: 'propagation', latin: 'PINHOLE CAMERA' },
-  { slug: 'shadow', mod: shadow, chapter: 'propagation', latin: 'UMBRA & PENUMBRA' },
-  { slug: 'reflection', mod: reflection, chapter: 'reflection', latin: 'REFLECTION' },
-  { slug: 'mirror', mod: mirror, chapter: 'reflection', latin: 'PLANE MIRROR' },
-  { slug: 'refraction', mod: refraction, chapter: 'refraction', latin: 'REFRACTION' },
-  { slug: 'prism', mod: prism, chapter: 'refraction', latin: 'DISPERSION' },
-  { slug: 'lens', mod: lens, chapter: 'lenses', latin: 'THIN LENS' },
-  { slug: 'camera', mod: camera, chapter: 'lenses', latin: 'CAMERA' },
-  { slug: 'projector', mod: projector, chapter: 'lenses', latin: 'PROJECTOR' },
-  { slug: 'magnifier', mod: magnifier, chapter: 'lenses', latin: 'MAGNIFIER' },
-  { slug: 'eye', mod: eye, chapter: 'lenses', latin: 'THE EYE' },
-  { slug: 'colormix', mod: colormix, chapter: 'colour', latin: 'ADDITIVE COLOUR' },
+  { slug: 'pinhole', mod: pinhole, chapter: 'optics-propagation', latin: 'PINHOLE CAMERA' },
+  { slug: 'shadow', mod: shadow, chapter: 'optics-propagation', latin: 'UMBRA & PENUMBRA' },
+  { slug: 'reflection', mod: reflection, chapter: 'optics-reflection', latin: 'REFLECTION' },
+  { slug: 'mirror', mod: mirror, chapter: 'optics-reflection', latin: 'PLANE MIRROR' },
+  { slug: 'refraction', mod: refraction, chapter: 'optics-refraction', latin: 'REFRACTION' },
+  { slug: 'prism', mod: prism, chapter: 'optics-refraction', latin: 'DISPERSION' },
+  { slug: 'lens', mod: lens, chapter: 'optics-lens', latin: 'THIN LENS' },
+  { slug: 'camera', mod: camera, chapter: 'optics-lens', latin: 'CAMERA' },
+  { slug: 'projector', mod: projector, chapter: 'optics-lens', latin: 'PROJECTOR' },
+  { slug: 'magnifier', mod: magnifier, chapter: 'optics-lens', latin: 'MAGNIFIER' },
+  { slug: 'eye', mod: eye, chapter: 'optics-lens', latin: 'THE EYE' },
+  { slug: 'colormix', mod: colormix, chapter: 'optics-colour', latin: 'ADDITIVE COLOUR' },
+  { slug: 'sound', mod: sound, chapter: 'sound', latin: 'PITCH & LOUDNESS' },
+  { slug: 'vacuum', mod: vacuum, chapter: 'sound', latin: 'SOUND NEEDS MEDIUM' },
+  { slug: 'melting', mod: melting, chapter: 'thermal', latin: 'MELTING CURVE' },
+  { slug: 'boiling', mod: boiling, chapter: 'thermal', latin: 'BOILING POINT' },
+  { slug: 'density', mod: density, chapter: 'pressure', latin: 'DENSITY ρ = m/V' },
+  { slug: 'pressure', mod: pressure, chapter: 'pressure', latin: 'PRESSURE p = F/S' },
+  { slug: 'liquid-pressure', mod: liquidPressure, chapter: 'pressure', latin: 'LIQUID p = ρgh' },
+  { slug: 'buoyancy', mod: buoyancy, chapter: 'pressure', latin: 'BUOYANCY' },
+  { slug: 'spring', mod: spring, chapter: 'machines', latin: "HOOKE'S LAW" },
+  { slug: 'friction', mod: friction, chapter: 'machines', latin: 'FRICTION f = μN' },
+  { slug: 'lever', mod: lever, chapter: 'machines', latin: 'LEVER F₁L₁ = F₂L₂' },
+  { slug: 'pulley', mod: pulley, chapter: 'machines', latin: 'PULLEYS F = G/n' },
+  { slug: 'pendulum', mod: pendulum, chapter: 'machines', latin: 'PENDULUM ENERGY' },
+  { slug: 'circuit', mod: circuit, chapter: 'electricity', latin: 'SIMPLE CIRCUIT' },
+  { slug: 'ohm', mod: ohm, chapter: 'electricity', latin: "OHM'S LAW" },
+  { slug: 'electromagnet', mod: electromagnet, chapter: 'electricity', latin: 'ELECTROMAGNET' },
+  { slug: 'induction', mod: induction, chapter: 'electricity', latin: 'INDUCTION' },
 ];
 
 const $ = (id) => document.getElementById(id);

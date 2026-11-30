@@ -682,3 +682,262 @@ export function formula(text) {
 export function note(html) {
   return el('p', 'note', html);
 }
+
+/* ================= 力 / 热 / 电 通用绘制 ================= */
+
+/** 钩码，返回总高 */
+export function drawWeight(ctx, x, topY, w = 24, label = '50g') {
+  const h = w * 1.45;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(207,195,174,.75)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(x, topY + 4, 4, -Math.PI * 0.5, Math.PI * 1.1);
+  ctx.stroke();
+  const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  g.addColorStop(0, '#3a3128');
+  g.addColorStop(0.4, '#564a39');
+  g.addColorStop(1, '#2b241c');
+  ctx.fillStyle = g;
+  ctx.strokeStyle = 'rgba(200,167,106,.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x - w * 0.18, topY + 8);
+  ctx.lineTo(x + w * 0.18, topY + 8);
+  ctx.lineTo(x + w / 2, topY + h);
+  ctx.lineTo(x - w / 2, topY + h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(226,197,142,.85)';
+  ctx.font = `7px ${MONO}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(label, x, topY + h * 0.66);
+  ctx.restore();
+  return h + 8;
+}
+
+/** 力矢量箭头（含标签） */
+export function drawForceArrow(ctx, x, y, dx, dy, color = '#c8a76a', label = '') {
+  const l = Math.hypot(dx, dy);
+  if (l < 2) return;
+  const ux = dx / l;
+  const uy = dy / l;
+  const head = Math.min(11, l * 0.4);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + dx - ux * head, y + dy - uy * head);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.moveTo(x + dx, y + dy);
+  ctx.lineTo(x + dx - ux * head - uy * head * 0.42, y + dy - uy * head + ux * head * 0.42);
+  ctx.lineTo(x + dx - ux * head + uy * head * 0.42, y + dy - uy * head - ux * head * 0.42);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  if (label) {
+    drawPill(ctx, label, x + dx + ux * 18, y + dy + uy * 16, {
+      size: 9.5, color, border: withAlpha(color, 0.3),
+    });
+  }
+}
+
+/** 烧杯（fill 0~1 水位） */
+export function drawBeaker(ctx, cx, bottomY, w, h, fill = 0, opts = {}) {
+  const { water = 'rgba(90,140,190,0.28)', surface = 'rgba(160,205,240,0.55)', ticks = true } = opts;
+  const x0 = cx - w / 2;
+  const y0 = bottomY - h;
+  ctx.save();
+  if (fill > 0.005) {
+    const wh = Math.max(2, (h - 6) * Math.min(fill, 1));
+    ctx.fillStyle = water;
+    ctx.fillRect(x0 + 2, bottomY - 2 - wh, w - 4, wh);
+    ctx.strokeStyle = surface;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0 + 2, bottomY - 2 - wh);
+    ctx.lineTo(x0 + w - 2, bottomY - 2 - wh);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(207,195,174,.5)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x0, bottomY);
+  ctx.lineTo(x0 + w, bottomY);
+  ctx.lineTo(x0 + w, y0);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x0 - 5, y0 - 4);
+  ctx.stroke();
+  if (ticks) {
+    ctx.strokeStyle = 'rgba(207,195,174,.26)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      const gy = bottomY - ((h - 8) * i) / 5 - 2;
+      ctx.beginPath();
+      ctx.moveTo(x0, gy);
+      ctx.lineTo(x0 + (i % 2 ? 8 : 13), gy);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/** 竖直弹簧（两点之间画蛇形） */
+export function drawSpringBody(ctx, x, y1, y2, coils = 8, w = 16, color = 'rgba(200,167,106,.85)') {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y1);
+  const seg = (y2 - y1 - 12) / coils;
+  let dir = 1;
+  let yy = y1 + 6;
+  for (let i = 0; i < coils; i++) {
+    ctx.lineTo(x + dir * w, yy + seg * (i + 0.5));
+    dir = -dir;
+  }
+  ctx.lineTo(x, y2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** 弹簧测力计，返回挂钩端 y */
+export function drawDynamometer(ctx, x, topY, bodyLen, reading, maxN, opts = {}) {
+  const { width = 34 } = opts;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(207,195,174,.7)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(x, topY + 5, 5, 0, Math.PI * 2);
+  ctx.stroke();
+  const bodyY = topY + 12;
+  ctx.fillStyle = 'rgba(20,17,13,.88)';
+  roundRectPath(ctx, x - width / 2, bodyY, width, bodyLen, 3);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(200,167,106,.5)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  const steps = maxN * 2;
+  ctx.strokeStyle = 'rgba(226,225,220,.55)';
+  ctx.fillStyle = 'rgba(207,195,174,.7)';
+  ctx.font = `6px ${MONO}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const ty = bodyY + 6 + (bodyLen - 16) * t;
+    ctx.beginPath();
+    ctx.moveTo(x + width / 2 - (i % 2 ? 5 : 10), ty);
+    ctx.lineTo(x + width / 2 - 1, ty);
+    ctx.stroke();
+    if (i % 2 === 0) {
+      const v = maxN - (maxN * i) / steps;
+      ctx.fillText(Number.isInteger(v) ? String(v) : v.toFixed(1), x + width / 2 + 3, ty + 2);
+    }
+  }
+  const frac = Math.min(Math.max(reading / maxN, 0), 1);
+  const py = bodyY + 8 + (bodyLen - 20) * frac;
+  ctx.strokeStyle = '#d05a55';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(x - width / 2 + 4, py);
+  ctx.lineTo(x + width / 2 - 4, py);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(207,195,174,.8)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(x, bodyY + bodyLen + 5, 5, Math.PI * 0.7, Math.PI * 2.4);
+  ctx.stroke();
+  ctx.restore();
+  return bodyY + bodyLen + 8;
+}
+
+/** 圆形表盘（电流表/电压表），frac 0~1 */
+export function drawGauge(ctx, cx, cy, r, frac, label, unit) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(10,8,6,.92)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(200,167,106,.55)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  const a0 = Math.PI * 0.75;
+  const a1 = Math.PI * 2.25;
+  ctx.strokeStyle = 'rgba(207,195,174,.4)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r - 5, a0, a1);
+  ctx.stroke();
+  for (let i = 0; i <= 10; i++) {
+    const a = a0 + ((a1 - a0) * i) / 10;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * (r - 5), cy + Math.sin(a) * (r - 5));
+    ctx.lineTo(cx + Math.cos(a) * (r - (i % 5 ? 9 : 12)), cy + Math.sin(a) * (r - (i % 5 ? 9 : 12)));
+    ctx.stroke();
+  }
+  const fa = a0 + (a1 - a0) * Math.min(Math.max(frac, 0), 1);
+  ctx.strokeStyle = '#d05a55';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(fa) * (r - 12), cy + Math.sin(fa) * (r - 12));
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(207,195,174,.75)';
+  ctx.font = `6.5px ${MONO}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(label, cx, cy + r * 0.48);
+  if (unit) ctx.fillText(unit, cx, cy + r * 0.66);
+  ctx.restore();
+}
+
+/** 温度计，返回球部 y；range [min,max] */
+export function drawThermometer(ctx, x, topY, len, temp, range = [-20, 120], label = '°C') {
+  const w = 12;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(207,195,174,.6)';
+  ctx.lineWidth = 1.2;
+  roundRectPath(ctx, x - w / 2, topY, w, len, 6);
+  ctx.stroke();
+  const bulbY = topY + len + 8;
+  const [lo, hi] = range;
+  const frac = Math.min(Math.max((temp - lo) / (hi - lo), 0), 1);
+  const colH = Math.max(2, (len - 14) * frac);
+  ctx.fillStyle = '#c0574e';
+  ctx.fillRect(x - 2.4, topY + len - colH, 4.8, colH + 4);
+  ctx.beginPath();
+  ctx.arc(x, bulbY, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#c0574e';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(207,195,174,.6)';
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(207,195,174,.35)';
+  ctx.fillStyle = 'rgba(207,195,174,.55)';
+  ctx.font = `6px ${MONO}`;
+  ctx.textAlign = 'left';
+  for (let i = 0; i <= 7; i++) {
+    const t = i / 7;
+    const ty = topY + 6 + (len - 14) * t;
+    ctx.beginPath();
+    ctx.moveTo(x + w / 2, ty);
+    ctx.lineTo(x + w / 2 + 4, ty);
+    ctx.stroke();
+    ctx.fillText(String(Math.round(hi - (hi - lo) * t)), x + w / 2 + 6, ty + 2);
+  }
+  ctx.restore();
+  return bulbY;
+}

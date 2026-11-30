@@ -10,6 +10,7 @@ const DEFAULTS = {
   screenX: 0.84,
   objH: 0.32,
   holeLevel: 0,
+  holeY: 0,
 };
 
 function drawCandleLocal(ctx, height, alpha = 1, glow = 1) {
@@ -101,7 +102,7 @@ export default {
     let ro;
     let medNote;
 
-    controls.appendChild(hintCard('拖动蜡烛或右侧光屏，观察像的大小变化；拖动“小孔大小”滑块，看看像会变清晰还是变模糊。'));
+    controls.appendChild(hintCard('蜡烛、光屏、小孔都可以直接拖动：上下移动小孔看看像会怎么动；拖动“小孔大小”滑块，看像变清晰还是模糊。'));
 
     const sizeCard = controlCard('物体与光屏');
     const hSlider = slider({
@@ -138,6 +139,7 @@ export default {
 
     function layout(w, h) {
       const wallX = w * 0.52;
+      const holeYFrac = state.holeY || 0;
       const objX = state.objX * w;
       const screenX = state.screenX * w;
       const u = Math.max(40, wallX - objX);
@@ -145,7 +147,7 @@ export default {
       const objH = state.objH * h;
       const mag = v / u;
       const holeD = 2 + state.holeLevel * 2.2;
-      return { wallX, objX, screenX, u, v, objH, mag, holeD, axisY: h * 0.52, imgH: objH * mag };
+      return { wallX, objX, screenX, u, v, objH, mag, holeD, axisY: h * 0.52, imgH: objH * mag, holeYFrac };
     }
 
     function sync() {
@@ -158,15 +160,15 @@ export default {
     function draw(ctx, w, h, time) {
       stageBase(ctx, w, h);
       const L = layout(w, h);
-      const { wallX, objX, screenX, u, v, objH, mag, holeD, axisY, imgH } = L;
+      const { wallX, objX, screenX, u, v, objH, mag, holeD, axisY, imgH, holeYFrac } = L;
 
       const objTip = { x: objX, y: axisY - objH / 2 };
       const objBase = { x: objX, y: axisY + objH / 2 };
-      const imgTip = { x: screenX, y: axisY + imgH / 2 };
-      const imgBase = { x: screenX, y: axisY - imgH / 2 };
-      const holeTop = { x: wallX, y: axisY - holeD / 2 };
-      const holeBot = { x: wallX, y: axisY + holeD / 2 };
-      const holeC = { x: wallX, y: axisY };
+      const holeC = { x: wallX, y: clamp(axisY + holeYFrac * h * 0.28, h * 0.1, h * 0.9) };
+      const imgTip = { x: screenX, y: holeC.y + mag * (holeC.y - (axisY - objH / 2)) };
+      const imgBase = { x: screenX, y: holeC.y + mag * (holeC.y - (axisY + objH / 2)) };
+      const holeTop = { x: wallX, y: holeC.y - holeD / 2 };
+      const holeBot = { x: wallX, y: holeC.y + holeD / 2 };
 
       /* 光屏 */
       ctx.save();
@@ -190,6 +192,7 @@ export default {
 
       /* 光束（以烛焰尖端为例，展示弥散斑） */
       const blur = holeD * (1 + mag);
+      const imgCenterY = holeC.y * (1 + mag) - mag * axisY;
       const sTop = { x: screenX, y: holeTop.y + mag * (holeTop.y - objTip.y) };
       const sBot = { x: screenX, y: holeBot.y + mag * (holeBot.y - objTip.y) };
       ctx.save();
@@ -224,24 +227,24 @@ export default {
       ctx.fillStyle = wallGrad;
       ctx.shadowColor = 'rgba(0,0,0,.6)';
       ctx.shadowBlur = 24;
-      ctx.fillRect(wallX - 9, h * 0.06, 18, axisY - holeD / 2 - h * 0.06);
-      ctx.fillRect(wallX - 9, axisY + holeD / 2, 18, h * 0.92 - (axisY + holeD / 2));
+      ctx.fillRect(wallX - 9, h * 0.06, 18, holeTop.y - h * 0.06);
+      ctx.fillRect(wallX - 9, holeBot.y, 18, h * 0.92 - holeBot.y);
       ctx.shadowBlur = 0;
       ctx.strokeStyle = 'rgba(150, 190, 245, 0.25)';
       ctx.lineWidth = 1;
-      ctx.strokeRect(wallX - 9, h * 0.06, 18, axisY - holeD / 2 - h * 0.06);
-      ctx.strokeRect(wallX - 9, axisY + holeD / 2, 18, h * 0.92 - (axisY + holeD / 2));
+      ctx.strokeRect(wallX - 9, h * 0.06, 18, holeTop.y - h * 0.06);
+      ctx.strokeRect(wallX - 9, holeBot.y, 18, h * 0.92 - holeBot.y);
       // 小孔光晕
-      const holeGlow = ctx.createRadialGradient(wallX, axisY, 0, wallX, axisY, Math.max(16, holeD * 2));
+      const holeGlow = ctx.createRadialGradient(holeC.x, holeC.y, 0, holeC.x, holeC.y, Math.max(16, holeD * 2));
       holeGlow.addColorStop(0, 'rgba(255, 225, 160, 0.5)');
       holeGlow.addColorStop(1, 'rgba(255, 225, 160, 0)');
       ctx.fillStyle = holeGlow;
       ctx.beginPath();
-      ctx.arc(wallX, axisY, Math.max(16, holeD * 2), 0, TAU);
+      ctx.arc(holeC.x, holeC.y, Math.max(16, holeD * 2), 0, TAU);
       ctx.fill();
       ctx.restore();
 
-      drawPill(ctx, '小孔', wallX, axisY - holeD / 2 - 26, {
+      drawPill(ctx, '小孔', wallX + 40, holeC.y - holeD / 2 - 16, {
         size: 9.5, color: 'rgba(255,225,160,.85)', border: 'rgba(255,209,102,.2)',
       });
 
@@ -256,7 +259,7 @@ export default {
 
       /* 屏上的像 */
       ctx.save();
-      ctx.translate(screenX, axisY);
+      ctx.translate(screenX, imgCenterY);
       ctx.scale(1, -1);
       if (blur > 1.4) {
         if (typeof ctx.filter === 'string') {
@@ -300,8 +303,9 @@ export default {
       dimensionLine(ctx, wallX, topY, screenX, topY, { label: '屏距 v', color: 'rgba(177,140,255,.75)' });
 
       /* 拖动提示 */
-      if (state.hover === 'obj') drawHandle(ctx, objX, axisY, { color: '#ffd166', hover: true, t: time, size: 4 });
-      if (state.hover === 'screen') drawHandle(ctx, screenX, axisY, { color: '#5eead4', hover: true, t: time, size: 4 });
+      if (state.hover === 'obj') drawHandle(ctx, objX, axisY, { color: '#c8a76a', hover: true, t: time, size: 4 });
+      if (state.hover === 'screen') drawHandle(ctx, screenX, axisY, { color: '#c8a76a', hover: true, t: time, size: 4 });
+      if (state.hover === 'hole') drawHandle(ctx, holeC.x, holeC.y, { color: '#8fa99d', hover: true, t: time, size: 4 });
     }
 
     stage.setDraw(draw);
@@ -311,6 +315,7 @@ export default {
       return [
         { id: 'obj', x: L.objX, y: L.axisY, r: 34 },
         { id: 'screen', x: L.screenX, y: L.axisY, r: 34 },
+        { id: 'hole', x: L.wallX, y: clamp(L.axisY + L.holeYFrac * L.h * 0.28, L.h * 0.1, L.h * 0.9), r: 26 },
       ];
     };
     const drag = (id, x, y, phase) => {
@@ -319,6 +324,8 @@ export default {
         state.objX = clamp(x / stage.w, 0.06, 0.52 - 80 / stage.w);
       } else if (id === 'screen') {
         state.screenX = clamp(x / stage.w, 0.52 + 90 / stage.w, 0.96);
+      } else if (id === 'hole') {
+        state.holeY = clamp((y / stage.h - 0.52) / 0.28, -1, 1);
       }
       sync();
     };

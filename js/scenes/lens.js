@@ -5,11 +5,12 @@ import {
   hintCard, controlCard, readout, note, slider, fmt, el, tween,
 } from '../lib.js';
 
-const DEFAULTS = { f: 15, u: 30, h: 7 };
+const DEFAULTS = { f: 15, u: 30, h: 7, lensU: 45 };
 const LENS_CM = 45;
+const LENS_MIN_GAP = 3;
 const BENCH_CM = 100;
-const U_MIN = 4;
-const U_MAX = 38;
+const U_MIN = 2;
+const U_MAX = 90;
 
 export default {
   title: '凸透镜成像',
@@ -95,7 +96,7 @@ export default {
       presetRow.appendChild(b);
     }
     benchCard.body.appendChild(presetRow);
-    benchCard.body.appendChild(note('画面按 100 cm 光具座比例绘制，透镜位于 45 cm 处。'));
+    benchCard.body.appendChild(note('蜡烛和透镜都可以直接拖动：改变物距，或把透镜移到光具座任意位置。'));
     controls.appendChild(benchCard.el);
 
     const dataCard = controlCard('成像数据', '实时');
@@ -123,18 +124,18 @@ export default {
     function layout(w, h) {
       const px = pixelScale(w);
       const axisY = h * 0.55;
-      const lensX = LENS_CM * px;
-      const ox = (LENS_CM - state.u) * px;
+      const lensX = state.lensU * px;
+      const ox = (state.lensU - state.u) * px;
       const tipY = axisY - state.h * px;
       const nearF = Math.abs(state.u - state.f) < 0.3;
       const r = nearF ? null : thinLens(state.u, state.f);
       const v = r ? r.v : null;
-      const imgX = v == null ? null : (LENS_CM + v) * px;
+      const imgX = v == null ? null : (state.lensU + v) * px;
       const imgTipY = v == null ? null : axisY + state.h * (v / state.u) * px;
-      const Fx = (LENS_CM - state.f) * px;
-      const F2x = (LENS_CM + state.f) * px;
-      const twoFx = (LENS_CM - 2 * state.f) * px;
-      const twoF2x = (LENS_CM + 2 * state.f) * px;
+      const Fx = (state.lensU - state.f) * px;
+      const F2x = (state.lensU + state.f) * px;
+      const twoFx = (state.lensU - 2 * state.f) * px;
+      const twoF2x = (state.lensU + 2 * state.f) * px;
       const halfH = Math.min(h * 0.31, 195);
       return {
         px, axisY, lensX, ox, tipY, nearF, v, imgX, imgTipY,
@@ -428,13 +429,21 @@ export default {
 
     const handles = () => {
       const L = layout(stage.w, stage.h);
-      return [{ id: 'obj', x: L.ox, y: L.axisY - state.h * L.px * 0.5, r: 40 }];
+      return [
+        { id: 'obj', x: L.ox, y: L.axisY - state.h * L.px * 0.5, r: 40 },
+        { id: 'lens', x: L.lensX, y: L.axisY - L.halfH - 34, r: 30 },
+      ];
     };
     const drag = (id, x, y, phase) => {
-      if (phase === 'end' || id !== 'obj') return;
+      if (phase === 'end') return;
+      if (phase === 'start') stopAnim();
       const L = layout(stage.w, stage.h);
-      const u = LENS_CM - x / L.px;
-      state.u = clamp(u, U_MIN, U_MAX);
+      if (id === 'obj') {
+        const objU = clamp(x / L.px, 1, state.lensU - LENS_MIN_GAP);
+        state.u = state.lensU - objU;
+      } else if (id === 'lens') {
+        state.lensU = clamp(x / L.px, state.u + LENS_MIN_GAP, 98);
+      }
       sync();
     };
     const hover = (id) => { state.hover = id; };
